@@ -34,6 +34,21 @@ public class TempFileNameProviderTests
 		Path.GetExtension(result).ShouldBe(".txt");
 	}
 
+	[Test]
+	public void File_names_share_a_stem_and_count_each_extension_separately()
+	{
+		var text = _sut.GetPathAndFileName("txt");
+		var json = _sut.GetPathAndFileName("json");
+		var secondText = _sut.GetPathAndFileName(".txt");
+		var secondJson = _sut.GetPathAndFileName("json");
+
+		var stem = Path.ChangeExtension(text, null);
+		json.ShouldBe(stem + ".json");
+		secondText.ShouldBe(stem + "-2.txt");
+		secondJson.ShouldBe(stem + "-2.json");
+		new TempFileNameProvider().GetPathAndFileName("txt").ShouldNotBe(text);
+	}
+
 	[TestCase(null)]
 	[TestCase("")]
 	[TestCase("\t")]

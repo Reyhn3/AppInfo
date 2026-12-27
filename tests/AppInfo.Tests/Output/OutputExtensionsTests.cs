@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json;
 using AppInformation.Renderers;
 
 
@@ -114,6 +116,35 @@ public class OutputExtensionsTests
 		renderers.Single().ShouldBeOfType<LogRenderer>();
 	}
 #endregion
+
+	[Test]
+	public void File_renderers_share_a_base_path_and_respect_their_output_options()
+	{
+		var directory = Directory.CreateTempSubdirectory();
+		try
+		{
+			var stem = Path.Combine(directory.FullName, "startup.report");
+			var info = AppInfo.CreateDefaultBuilder().Build();
+			File.WriteAllText(stem + ".txt", "existing");
+
+			info.WithOutput(output => output
+					.WithFileName(stem)
+					.ToTextFile(Encoding.Unicode)
+					.ToJsonFile(new JsonSerializerOptions { WriteIndented = false })
+					.ToJsonFile())
+				.Write();
+
+			File.ReadAllText(stem + ".txt").ShouldBe("existing");
+			File.ReadAllBytes(stem + "-2.txt").Take(2).ShouldBe(Encoding.Unicode.GetPreamble());
+			File.ReadAllText(stem + ".json").ShouldNotContain("\n");
+			File.ReadAllText(stem + "-2.json").ShouldContain("\n");
+			directory.GetFiles().Length.ShouldBe(4);
+		}
+		finally
+		{
+			directory.Delete(true);
+		}
+	}
 
 #region ToTextFile
 	[Test]

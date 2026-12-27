@@ -103,6 +103,25 @@ Gathering information is done by using a builder pattern. The `InputBuilder` cla
 
 Outputting is also done by using a builder pattern. The `OutputBuilder` class collect the `IRenderer` objects that can be added using fluent convenience methods. When calling the `Write` method, the `OutputBuilder` will use the `IRenderer` objects to write the information toward the configured targets.
 
+### Writing text and JSON together
+
+The file renderers on one output builder share a randomly generated name in the temporary directory.
+Use `WithFileName` to supply a path without the extension in an existing directory.
+
+```csharp
+AppInfo.CreateDefaultBuilder().Build()
+    .WithOutput(output => output
+        .WithFileName(Path.Combine(Path.GetTempPath(), "startup"))
+        .ToTextFile(System.Text.Encoding.Unicode)
+        .ToJsonFile()
+        .ToJsonFile(new System.Text.Json.JsonSerializerOptions { WriteIndented = false }))
+    .Write();
+```
+
+This writes `startup.txt`, `startup.json` and `startup-2.json` when the names are available.
+Existing files are skipped. Each extension has its own counter, which also advances on subsequent writes.
+By default text uses UTF-8 and JSON uses indented UTF-8.
+
 
 # Licence
 
